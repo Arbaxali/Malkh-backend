@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+
+# Local DB & uploads
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+backups/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+.neon
+
+# Testing / IDE
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+.DS_Store
