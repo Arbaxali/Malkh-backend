@@ -1,0 +1,25 @@
+name: Keep Render Backend Awake
+
+on:
+  schedule:
+    # Pings /api/health every 5 minutes (UTC)
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping MALKH backend /api/health
+        run: |
+          URL="https://malkh-backend.onrender.com/api/health"
+          echo "Pinging $URL at $(date -u)"
+          HTTP_STATUS=$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 60 "$URL")
+          echo "HTTP Status: $HTTP_STATUS"
+          cat /tmp/health.json
+          echo ""
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "Health check returned non-200 status!"
+            exit 1
+          fi
