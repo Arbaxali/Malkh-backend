@@ -25,12 +25,22 @@ class Settings(BaseSettings):
     RAZORPAY_KEY_SECRET: str = ""
     RAZORPAY_WEBHOOK_SECRET: str = ""
 
-    # WhatsApp Business Cloud API — sandbox mode when empty
+    # Official WhatsApp Business Cloud API — sandbox mode when empty
     WHATSAPP_PHONE_NUMBER_ID: str = ""
     WHATSAPP_ACCESS_TOKEN: str = ""
     WHATSAPP_VERIFY_TOKEN: str = ""
     WHATSAPP_APP_SECRET: str = ""
     WHATSAPP_API_VERSION: str = "v21.0"
+    ADMIN_WHATSAPP_NUMBER: str = ""
+
+    # Email (SMTP: Zoho Mail, Gmail App Password, Brevo, etc.) — sandbox mode when empty
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = "hello@malkh.me"
+    SMTP_USE_TLS: bool = True
+    ADMIN_NOTIFY_EMAIL: str = ""
 
     # S3-compatible storage (MinIO / AWS S3)
     S3_ENDPOINT_URL: str = ""
@@ -55,6 +65,10 @@ class Settings(BaseSettings):
     @property
     def whatsapp_sandbox_mode(self) -> bool:
         return not (self.WHATSAPP_PHONE_NUMBER_ID and self.WHATSAPP_ACCESS_TOKEN)
+
+    @property
+    def email_sandbox_mode(self) -> bool:
+        return not (self.SMTP_HOST and self.SMTP_USERNAME and self.SMTP_PASSWORD)
 
 
 @lru_cache

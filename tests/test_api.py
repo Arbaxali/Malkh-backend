@@ -64,6 +64,13 @@ def test_checkout_sandbox_and_invoice_gst_disabled():
         assert track.status_code == 200
         assert track.json()["payment_status"] == "Paid"
 
+        # Verify order notification logged WhatsApp contact/message automatically
+        login = client.post("/api/v1/auth/login", json={"email": "admin@malkh.me", "password": "Malkh@Admin2026!"})
+        headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+        wa_contacts = client.get("/api/v1/whatsapp/contacts", headers=headers)
+        assert wa_contacts.status_code == 200
+        assert any(c["phone"] == "+91 98765 43210" for c in wa_contacts.json())
+
 
 def test_website_analytics_and_scroll_tracking():
     with TestClient(app) as client:

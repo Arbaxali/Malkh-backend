@@ -2,7 +2,7 @@ import json
 import secrets
 from datetime import datetime, timezone
 from decimal import Decimal
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -23,6 +23,7 @@ from app.models import (
 )
 from app.security import get_current_user, get_optional_user, log_audit, require_permission
 from app.services.payment import PaymentService
+from app.services.order_notifications import notify_new_order, notify_payment_verified
 from app.services.tax_invoice import D, calculate_gst_breakdown, generate_invoice_from_order, get_setting
 
 router = APIRouter(prefix="/orders", tags=["Orders, Checkout & Payments"])
@@ -123,6 +124,7 @@ def _serialize_order(o: Order) -> dict:
 @router.post("/checkout", status_code=201)
 def checkout(
     payload: CheckoutRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ):
@@ -289,11 +291,12 @@ def checkout(
     ))
     db.commit()
     db.refresh(order)
+    background_tasks.add_task(notify_new_order, order.id)
     return {"order": _serialize_order(order), "payment_gateway": gateway_info}
 
 
 @router.post("/payments/webhook/sandbox-verify")
-def sandbox_verify_payment(payload: dict, db: Session = Depends(get_db)):
+def sandbox_verify_payment(payload: dict, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     """Sandbox-only endpoint simulating a verified server-side gateway webhook.
     Disabled automatically when live Razorpay credentials are configured.
     """
@@ -314,11 +317,12 @@ def sandbox_verify_payment(payload: dict, db: Session = Depends(get_db)):
     order.status = "Confirmed"
     inv = generate_invoice_from_order(db, order, "invoice")
     db.commit()
+    background_tasks.add_task(notify_payment_verified, order.id, inv.invoice_number)
     return {"ok": True, "order_number": order.order_number, "payment_status": "Paid", "invoice_number": inv.invoice_number}
 
 
 @router.post("/payments/webhook/razorpay")
-async def razorpay_webhook(request: Request, db: Session = Depends(get_db)):
+async def razorpay_webhook(request: Request, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     raw_body = await request.body()
     sig = request.headers.get("X-Razorpay-Signature", "")
     if not PaymentService.verify_webhook_signature(raw_body, sig):
@@ -337,7 +341,8 @@ async def razorpay_webhook(request: Request, db: Session = Depends(get_db)):
             if order:
                 order.payment_status = "Paid"
                 order.status = "Confirmed"
-                generate_invoice_from_order(db, order, "invoice")
+                inv = generate_invoice_from_order(db, order, "invoice")
+                background_tasks.add_task(notify_payment_verified, order.id, inv.invoice_number)
             db.commit()
     return {"ok": True}
 

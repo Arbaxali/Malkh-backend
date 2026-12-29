@@ -56,6 +56,7 @@ def health_check():
         "database": "sqlite" if settings.DATABASE_URL.startswith("sqlite") else "postgresql",
         "payment_mode": "sandbox" if settings.payment_sandbox_mode else "live",
         "whatsapp_mode": "sandbox" if settings.whatsapp_sandbox_mode else "live",
+        "email_mode": "sandbox" if settings.email_sandbox_mode else "live",
     }
 
 
