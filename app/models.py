@@ -694,3 +694,23 @@ class AuditLog(Base):
     entity_id = Column(String(80), nullable=True)
     details_json = Column(Text, default="{}")
     created_at = Column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+# ─────────────────────────────────────────────────────────────
+# 11. FIRST-PARTY WEBSITE & PRODUCT SCROLL ANALYTICS
+# ─────────────────────────────────────────────────────────────
+
+class SiteEvent(Base):
+    __tablename__ = "site_events"
+    id = Column(Integer, primary_key=True)
+    visitor_id = Column(String(80), nullable=False, index=True)
+    session_id = Column(String(80), default="")
+    event_type = Column(String(50), nullable=False, index=True)  # page_view | product_view | product_scroll | add_to_cart | checkout_start
+    page_path = Column(String(255), default="/", index=True)
+    product_slug = Column(String(100), default="", index=True)
+    product_name = Column(String(200), default="")
+    scroll_depth = Column(Integer, default=0)  # 0, 25, 50, 75, 100
+    referrer = Column(String(500), default="")
+    device_type = Column(String(30), default="desktop")  # mobile | tablet | desktop
+    created_at = Column(DateTime(timezone=True), default=utcnow, index=True)
+

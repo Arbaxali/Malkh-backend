@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.database import Base, SessionLocal, engine
-from app.routers import admin, auth, billing, catalog, crm, operations, orders, whatsapp
+from app.routers import admin, analytics, auth, billing, catalog, crm, operations, orders, whatsapp
 from app.seed import run_seed
 
 logging.basicConfig(
@@ -68,3 +68,4 @@ app.include_router(billing.router, prefix=prefix)
 app.include_router(operations.router, prefix=prefix)
 app.include_router(whatsapp.router, prefix=prefix)
 app.include_router(admin.router, prefix=prefix)
+app.include_router(analytics.router, prefix=prefix)
