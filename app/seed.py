@@ -344,12 +344,14 @@ def run_seed(db: Session) -> dict:
             ))
 
     # 6. Import all 79 real Bengaluru B2B prospects from CSV
+    seed_parents = Path(__file__).resolve().parents
     csv_candidates = [
+        seed_parents[1] / "seed_data" / "MALKH_Bengaluru_Prospect_Database_Updated.csv",
         Path(settings.SEED_PROSPECTS_CSV),
-        Path(__file__).resolve().parents[1] / "seed_data" / "MALKH_Bengaluru_Prospect_Database_Updated.csv",
-        Path(__file__).resolve().parents[3] / "MALKH_Bengaluru_Prospect_Database_Updated.csv",
         Path("MALKH_Bengaluru_Prospect_Database_Updated.csv"),
     ]
+    if len(seed_parents) > 3:
+        csv_candidates.append(seed_parents[3] / "MALKH_Bengaluru_Prospect_Database_Updated.csv")
     csv_path = next((p for p in csv_candidates if p.exists()), None)
     if csv_path and db.query(Lead).count() == 0:
         with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
